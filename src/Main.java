@@ -90,5 +90,7 @@ public class Main{
                     System.out.println("Invalid Choice!");
             }
         }while(choice != 5);
+
+        scanner.close();
     }
 }
