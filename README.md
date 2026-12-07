@@ -1,44 +1,86 @@
+# ShopSphere — Multi-Tier E-Commerce & Inventory Hub
 
-# ShopSphere
+A console-based e-commerce and inventory management application built using Java. ShopSphere allows users to manage products, maintain inventory, add products to a shopping cart, and place orders.
 
-A Java-based console application for managing products and inventory. It allows users to add products, view available products, and manage stock quantities.
+## Project Overview
 
-## Features
-
-- Add new products with ID, name, price, and initial stock quantity.
-- View all products in the inventory.
-- Search for products using their ID.
-- Increase stock quantities.
-- Decrease stock quantities.
-- Prevent negative stock quantities.
-- Validate product IDs and stock adjustment amounts.
+ShopSphere is being developed as part of a four-week Java internship project. The application is being built incrementally, starting with core Java concepts before transitioning to Spring Boot and REST APIs.
 
 ## Technologies Used
 
 - Java 21
-- Java Collections Framework (`List`, `ArrayList`)
-- Object-Oriented Programming (OOP)
+- Object-Oriented Programming
+- Java Collections Framework
+- Java File I/O
+- Exception Handling
+
+## Features
+
+### Product and Inventory Management
+- Add new products.
+- View available products.
+- Increase and decrease stock quantities.
+- Prevent duplicate product IDs.
+- Validate product details and stock operations.
+
+### Shopping Cart
+- Add products to the cart.
+- Update product quantities.
+- Remove products from the cart.
+- View cart contents and calculate subtotals and the grand total.
+- Prevent invalid product IDs and non-positive quantities.
+
+### Order Management
+- Place orders using cart contents.
+- Automatically reduce inventory after successful order placement.
+- Validate the availability of all products before modifying stock.
+- Reject orders when stock is insufficient without partially changing inventory.
+- Maintain order statuses using an enum:
+  - PENDING
+  - COMPLETED
+  - CANCELLED
+- View order history, including individual items, quantities, purchase prices, subtotals, and order totals.
+
+### File-Based Persistence
+- Save product information to `product.txt`.
+- Save order information to `order.txt`.
+- Load previously saved products and orders when the application starts.
+- Preserve order history and order IDs across application restarts.
+- Handle missing and malformed data files using exception handling.
+
+### Console Display
+- Organized customer and admin/seller menus.
+- Column headers for product listings, cart contents, and order details.
+- Formatted tables for quantities, prices, subtotals, and totals.
+- Clear feedback for successful and unsuccessful operations.
 
 ## Project Structure
 
 ```text
 ShopSphere/
+│
 ├── src/
 │   ├── Main.java
 │   ├── Product.java
-│   └── Inventory.java
+│   ├── Inventory.java
+│   ├── Cart.java
+│   ├── OrderItem.java
+│   ├── Order.java
+│   ├── OrderService.java
+│   └── FileStorage.java
+│
+├── out/              # Compiled class files (ignored by Git)
+├── product.txt       # Saved product data
+├── order.txt         # Saved order data
+├── .gitignore
 └── README.md
 ```
 
-## Requirements
-
-- Java Development Kit (JDK) 21 or later.
-
 ## How to Run
 
-Open a terminal in the project root directory.
+**Requirements:** Java 21 or later.
 
-Compile the application:
+Compile the source files:
 
 ```bash
 javac -d out src/*.java
@@ -50,126 +92,55 @@ Run the application:
 java -cp out Main
 ```
 
-## Console Menu
+The application creates the data files when saving data for the first time.
 
-```text
-1. Add Product
-2. List Products
-3. Increase Stock
-4. Decrease Stock
-5. Exit
-```
+## Application Workflow
 
-## Sample Session
+1. Start the application.
+2. Choose Customer or Admin/Seller.
+3. Admin/Seller can add products and manage inventory.
+4. Customers can browse products and manage their shopping cart.
+5. Customers can place orders.
+6. Successful orders automatically update available stock.
+7. View order history to inspect previously placed orders.
+8. Exit the application to save products and orders.
 
-```text
-1. Add product
-2. List product
-3. Increase stock
-4. Decerease stock
-5. Exit
+## Current Limitations
 
-Enter  your choice: 1
-Enter product ID: 101
-Enter product name: Detergent
-Enter price: 99.09
-Enter stock quantity: 100
-Product added successfully
+- Console-based interface; no graphical frontend.
+- File-based persistence instead of a database.
+- No customer authentication or role-based authorization.
+- No payment processing or delivery management.
+- Cart contents are not persisted between application runs.
+- No concurrent order processing.
 
-1. Add product
-2. List product
-3. Increase stock
-4. Decerease stock
-5. Exit
+These limitations are part of the current project scope and may be addressed in subsequent development phases.
 
-Enter  your choice: 1
-Enter product ID: 102
-Enter product name: Soap
-Enter price: 48.99
-Enter stock quantity: 200
-Product added successfully
+## Development Progress
 
-1. Add product
-2. List product
-3. Increase stock
-4. Decerease stock
-5. Exit
+| Week | Focus | Status |
+|---|---|---|
+| Week 1 | Product and Inventory Management | Completed |
+| Week 2 | Orders and File-Based Persistence | Completed |
+| Week 3 | Spring Boot REST API and H2 Database | Upcoming |
+| Week 4 | Validation, Testing and Documentation | Upcoming |
 
-Enter  your choice: 2
+## Learning Outcomes
 
-List of products in inventory: 
+Through this project, I have practised:
 
-101 Detergent 99.09 100 
-102 Soap 48.99 200 
+- Object-oriented programming and encapsulation.
+- Composition between Java classes.
+- Collections such as `List` and `Map`.
+- Enums and object relationships.
+- Input validation and exception handling.
+- File reading and writing using `BufferedReader` and `BufferedWriter`.
+- Separating application responsibilities across classes.
+- Managing source code using Git and GitHub.
 
-End of the List!
+---
 
-
-1. Add product
-2. List product
-3. Increase stock
-4. Decerease stock
-5. Exit
-
-Enter  your choice: 3
-Enter product ID: 100
-
-Invalid Product ID!
-
-1. Add product
-2. List product
-3. Increase stock
-4. Decerease stock
-5. Exit
-
-Enter  your choice: 3
-Enter product ID: 101
-Enter Quantity Amount: 300
-
-1. Add product
-2. List product
-3. Increase stock
-4. Decerease stock
-5. Exit
-
-Enter  your choice: 2
-
-List of products in inventory: 
-
-101 Detergent 99.09 400 
-102 Soap 48.99 200 
-
-End of the List!
-
-
-1. Add product
-2. List product
-3. Increase stock
-4. Decerease stock
-5. Exit
-
-Enter  your choice: 4
-Enter product ID: 101
-Enter Quantity Amount: 500
-Insufficient Stock.
-
-1. Add product
-2. List product
-3. Increase stock
-4. Decerease stock
-5. Exit
-
-Enter  your choice: 5
-Exiting...!
-```
-
-
-
-## Known Limitations
-
-- Duplicate product IDs are not currently prevented.
-- Product names are not required to be unique.
-- Product data is stored in memory and is lost when the application terminates.
-- Input validation for non-numeric values is limited.
-- The application currently supports console-based interaction only.
-- Negative and zero product prices are not currently prevented.
+**Project:** ShopSphere
+**Language:** Java
+**Current Phase:** Week 2 — Completed
+**Current Phase:** Week 2 — Completed
