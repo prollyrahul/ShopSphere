@@ -1,18 +1,32 @@
 # ShopSphere — Multi-Tier E-Commerce & Inventory Hub
 
-A console-based e-commerce and inventory management application built using Java. ShopSphere allows users to manage products, maintain inventory, add products to a shopping cart, and place orders.
+A Java-based e-commerce and inventory management application developed incrementally, starting with core Java and progressing to Spring Boot REST APIs and database integration.
 
 ## Project Overview
 
-ShopSphere is being developed as part of a four-week Java internship project. The application is being built incrementally, starting with core Java concepts before transitioning to Spring Boot and REST APIs.
+ShopSphere is being developed as part of a four-week Java internship project. It currently includes a console-based application built using core Java and a Spring Boot REST API backed by an H2 in-memory database.
+
+The project focuses on product and inventory management, shopping carts, order processing, stock validation, persistence, and REST API development.
 
 ## Technologies Used
 
+### Core Java Application (Weeks 1–2)
 - Java 21
 - Object-Oriented Programming
 - Java Collections Framework
 - Java File I/O
 - Exception Handling
+
+### Spring Boot REST API (Week 3)
+- Java 21
+- Spring Boot
+- Spring Web MVC
+- Spring Data JPA
+- Hibernate
+- H2 Database
+- Maven
+- REST APIs
+- Postman
 
 ## Features
 
@@ -48,18 +62,22 @@ ShopSphere is being developed as part of a four-week Java internship project. Th
 - Preserve order history and order IDs across application restarts.
 - Handle missing and malformed data files using exception handling.
 
-### Console Display
-- Organized customer and admin/seller menus.
-- Column headers for product listings, cart contents, and order details.
-- Formatted tables for quantities, prices, subtotals, and totals.
-- Clear feedback for successful and unsuccessful operations.
+### Spring Boot REST API
+- Create and retrieve products through REST endpoints.
+- Place orders using product IDs and quantities.
+- Retrieve individual orders and list all orders.
+- Automatically update product stock after successful order placement.
+- Capture product prices at the time of purchase.
+- Validate product availability and order quantities.
+- Return appropriate HTTP error responses for missing resources and insufficient stock.
+- Retrieve products with stock below a specified threshold.
 
 ## Project Structure
 
 ```text
 ShopSphere/
 │
-├── src/
+├── src/                         # Week 1 & 2: Core Java application
 │   ├── Main.java
 │   ├── Product.java
 │   ├── Inventory.java
@@ -69,18 +87,37 @@ ShopSphere/
 │   ├── OrderService.java
 │   └── FileStorage.java
 │
-├── out/              # Compiled class files (ignored by Git)
-├── product.txt       # Saved product data
-├── order.txt         # Saved order data
+├── spring-api/                  # Week 3: Spring Boot REST API
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/shopsphere/
+│   │   │   │   ├── controller/
+│   │   │   │   ├── entity/
+│   │   │   │   ├── exception/
+│   │   │   │   ├── repository/
+│   │   │   │   ├── service/
+│   │   │   │   └── SpringApiApplication.java
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   └── test/
+│   ├── pom.xml
+│   ├── mvnw
+│   └── mvnw.cmd
+│
+├── out/                         # Compiled Java classes (ignored by Git)
+├── product.txt                  # Saved product data (ignored by Git)
+├── order.txt                    # Saved order data (ignored by Git)
 ├── .gitignore
 └── README.md
 ```
 
 ## How to Run
 
+### Core Java Application (Weeks 1–2)
+
 **Requirements:** Java 21 or later.
 
-Compile the source files:
+From the project root, compile the source files:
 
 ```bash
 javac -d out src/*.java
@@ -94,25 +131,152 @@ java -cp out Main
 
 The application creates the data files when saving data for the first time.
 
-## Application Workflow
+### Spring Boot REST API (Week 3)
 
-1. Start the application.
-2. Choose Customer or Admin/Seller.
-3. Admin/Seller can add products and manage inventory.
-4. Customers can browse products and manage their shopping cart.
-5. Customers can place orders.
-6. Successful orders automatically update available stock.
-7. View order history to inspect previously placed orders.
-8. Exit the application to save products and orders.
+**Requirements:** Java 21 or later.
+
+Navigate to the Spring Boot project:
+
+```bash
+cd spring-api
+```
+
+Start the application using the Maven wrapper:
+
+```bash
+./mvnw spring-boot:run
+```
+
+The API starts at:
+
+```text
+http://localhost:8080
+```
+
+## REST API Documentation
+
+All endpoints below are available through the Spring Boot application.
+
+### Product Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/products` | Create a product |
+| GET | `/products` | Retrieve all products |
+| GET | `/products/{id}` | Retrieve a product by ID |
+| GET | `/products/low-stock?threshold=5` | Retrieve products below a stock threshold |
+
+**1. Create a product**
+
+`POST /products`
+
+Example request:
+
+```json
+{
+  "name": "Laptop",
+  "stockQuantity": 20,
+  "price": 55000.00
+}
+```
+
+**2. Retrieve all products**
+
+`GET /products`
+
+**3. Retrieve a product by ID**
+
+`GET /products/1`
+
+**4. Retrieve low-stock products**
+
+`GET /products/low-stock?threshold=5`
+
+Returns products whose stock quantity is strictly less than the specified threshold. The default threshold is `5`.
+
+### Order Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/orders` | Place a new order |
+| GET | `/orders` | Retrieve all orders |
+| GET | `/orders/{id}` | Retrieve an order by ID |
+
+**1. Place an order**
+
+`POST /orders`
+
+The request body contains product IDs as keys and requested quantities as values.
+
+Example request:
+
+```json
+{
+  "1": 2,
+  "2": 1
+}
+```
+
+This places an order for two units of product ID `1` and one unit of product ID `2`.
+
+The application validates product availability before deducting stock. If the order is successful, inventory is updated and the order is saved.
+
+**2. Retrieve all orders**
+
+`GET /orders`
+
+**3. Retrieve an order by ID**
+
+`GET /orders/1`
+
+### HTTP Error Handling
+
+| Status Code | Description |
+|---|---|
+| 400 Bad Request | Invalid input or insufficient stock |
+| 404 Not Found | Requested product or order does not exist |
+
+Example insufficient-stock response:
+
+```text
+Insufficient Stock for Product: Laptop
+```
+
+## H2 Database Configuration
+
+ShopSphere uses an H2 in-memory database with Spring Data JPA and Hibernate.
+
+The H2 console is available at:
+
+```text
+http://localhost:8080/h2-console
+```
+
+Connection details:
+
+| Setting | Value |
+|---|---|
+| JDBC URL | `jdbc:h2:mem:shopsphere` |
+| Username | `sa` |
+| Password | Leave empty |
+
+Hibernate automatically creates and updates the database tables for the entities:
+
+- `PRODUCTS`
+- `ORDERS`
+- `ORDER_ITEMS`
+
+**Note:** The current database is in-memory. Its data is lost whenever the Spring Boot application stops or restarts.
 
 ## Current Limitations
 
-- Console-based interface; no graphical frontend.
-- File-based persistence instead of a database.
+- No graphical frontend.
 - No customer authentication or role-based authorization.
 - No payment processing or delivery management.
 - Cart contents are not persisted between application runs.
 - No concurrent order processing.
+- The Spring Boot API currently uses an in-memory database rather than permanent database storage.
+- No production deployment or external database configuration yet.
 
 These limitations are part of the current project scope and may be addressed in subsequent development phases.
 
@@ -122,7 +286,7 @@ These limitations are part of the current project scope and may be addressed in 
 |---|---|---|
 | Week 1 | Product and Inventory Management | Completed |
 | Week 2 | Orders and File-Based Persistence | Completed |
-| Week 3 | Spring Boot REST API and H2 Database | Upcoming |
+| Week 3 | Spring Boot REST API and H2 Database | Completed |
 | Week 4 | Validation, Testing and Documentation | Upcoming |
 
 ## Learning Outcomes
@@ -130,17 +294,23 @@ These limitations are part of the current project scope and may be addressed in 
 Through this project, I have practised:
 
 - Object-oriented programming and encapsulation.
-- Composition between Java classes.
+- Composition and relationships between Java classes.
 - Collections such as `List` and `Map`.
 - Enums and object relationships.
 - Input validation and exception handling.
 - File reading and writing using `BufferedReader` and `BufferedWriter`.
 - Separating application responsibilities across classes.
+- Building REST APIs using Spring Boot.
+- Mapping Java entities to database tables using JPA and Hibernate.
+- Implementing one-to-many and many-to-one relationships.
+- Using Spring Data JPA repositories.
+- Managing transactions and inventory updates.
+- Handling HTTP status codes and exceptions.
+- Testing APIs using Postman and inspecting database records through the H2 console.
 - Managing source code using Git and GitHub.
 
 ---
 
-**Project:** ShopSphere
-**Language:** Java
-**Current Phase:** Week 2 — Completed
-**Current Phase:** Week 2 — Completed
+**Project:** ShopSphere  
+**Language:** Java  
+**Current Phase:** Week 3 — Completed

@@ -1,5 +1,18 @@
+# Week 1 & 2 - Java compiled output
 out/
 *.class
 
+# Week 2 - Local data files
 order.txt
 product.txt
+
+# Week 3 - Maven build output
+spring-api/target/
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
