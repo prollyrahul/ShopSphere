@@ -1,7 +1,11 @@
 package com.shopsphere.controller;
 
+import com.shopsphere.dto.CreateProductRequest;
 import com.shopsphere.entity.Product;
 import com.shopsphere.service.ProductService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -17,7 +21,13 @@ public class ProductController {
     }
     
     @PostMapping 
-    public Product createProduct(@RequestBody Product product){
+    public Product createProduct(@Valid @RequestBody CreateProductRequest request){
+        Product product = new Product(
+            request.getName(),
+            request.getStockQuantity(),
+            request.getPrice()
+        );
+
         return productService.createProduct(product);
     }
 
@@ -36,4 +46,9 @@ public class ProductController {
         @RequestParam(defaultValue = "5") int threshold){
             return productService.getLowStockProducts(threshold);
         }
+
+    @GetMapping("/{id}/stock")
+    public int getProductStock(@PathVariable Long id){
+        return productService.getProductById(id).getStockQuantity();
+    }
 }

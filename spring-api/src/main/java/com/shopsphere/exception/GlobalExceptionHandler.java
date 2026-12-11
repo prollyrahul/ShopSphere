@@ -2,8 +2,11 @@ package com.shopsphere.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.shopsphere.dto.ErrorResponse;
 
 @RestControllerAdvice 
 public class GlobalExceptionHandler {
@@ -35,5 +38,27 @@ public class GlobalExceptionHandler {
                     .status(HttpStatus.BAD_REQUEST)
                     .body(ex.getMessage());
     }
-    
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValid(MethodArgumentNotValidException ex){
+
+        String message = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error -> error.getDefaultMessage())
+                .findFirst()
+                .orElse("Invalid Request");
+
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, message);
+    }
+
+    private ResponseEntity<ErrorResponse> buildErrorResponse(HttpStatus status, String message) {
+        
+        ErrorResponse errorResponse = new ErrorResponse(
+                                                status.value(),
+                                                status.getReasonPhrase(), 
+                                                message
+                                            );
+        return ResponseEntity.status(status).body(errorResponse);
+    }
 }

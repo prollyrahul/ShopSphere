@@ -1,10 +1,12 @@
 package com.shopsphere.controller;
 
+import com.shopsphere.dto.PlaceOrderRequest;
 import com.shopsphere.entity.Order;
 import com.shopsphere.service.OrderService;
 
+import jakarta.validation.Valid;
+
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.web.bind.annotation.*;
 
@@ -24,8 +26,8 @@ public class OrderController {
     }
 
     @PostMapping 
-    public Order placOrder(@RequestBody Map<Long, Integer> cart){
-        return orderService.placeOrder(cart);
+    public Order placOrder(@Valid @RequestBody PlaceOrderRequest request){
+        return orderService.placeOrder(request.getCart());
     }
 
     @GetMapping("/{id}")
